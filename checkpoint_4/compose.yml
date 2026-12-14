@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env                 # JWT_SECRET
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:pass@db:5432/app
+      REDIS_HOST: cache
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_started}
+  db:
+    image: postgres:16
+    environment: {POSTGRES_PASSWORD: pass, POSTGRES_DB: app}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 5
+  cache:
+    image: redis:7
+volumes:
+  pgdata:
