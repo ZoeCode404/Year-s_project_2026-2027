@@ -3,22 +3,34 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 import json
 import jwt
+import pickle
 
-
+from contextlib import asynccontextmanager
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import text, select
 from app.auth import ALGO, SECRET, make_token
 
-from app.schemas import InfoOut, HealthOut, UserIn, UserOut, UserUpdate
+from app.schemas import InfoOut, HealthOut, UserIn, UserOut, UserUpdate, PredictIn, PredictOut
 from app.models import User
 from app.auth import pwd
 from app.db import get_session
 from app.cache import redis
+from app.ml import MLModel
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global pipeline
+    with open("ml_models.pkl", "rb") as file_model:
+        pipeline = pickle.load(file_model)
+    app.state.model = MLModel(pipeline)
+    yield
 
 app = FastAPI(
     title="HSP Predictor",
     version="1.0",
-    description="Сервис по предсказанию параметров растворимости Хансена"    
+    description="Сервис по предсказанию параметров растворимости Хансена",
+    lifespan=lifespan    
 )
 
 #Информация о сервисе
@@ -54,6 +66,7 @@ async def health(db: AsyncSession = Depends(get_session)):
         db_status=db_status,
         cache_status=cache_status
     )
+
 
 @app.post("/users", response_model=UserOut, status_code=201)
 async def create_user(data: UserIn, db: AsyncSession = Depends(get_session)):
