@@ -10,7 +10,6 @@ class InfoOut(BaseModel):
 
 class HealthOut(BaseModel):
     db_status: Literal["ok", "fail"]
-    cache_status: Literal["ok", "fail"]
 
 
 class UserIn(BaseModel):
