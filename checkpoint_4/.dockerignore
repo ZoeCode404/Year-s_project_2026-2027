@@ -1,0 +1,10 @@
+.DS_Store
+.dockerenv
+.venv
+.env
+.gitignore
+.git
+.dockerignore
+__pycache__/
+Dockerfile
+compose.yml

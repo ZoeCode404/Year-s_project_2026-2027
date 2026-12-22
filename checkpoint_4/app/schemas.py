@@ -11,12 +11,10 @@ class InfoOut(BaseModel):
 class HealthOut(BaseModel):
     db_status: Literal["ok", "fail"]
 
-
 class UserIn(BaseModel):
     email: EmailStr
     name: str
     password: str
-
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -24,22 +22,23 @@ class UserOut(BaseModel):
     email: str
     name: str
 
-
 class UserUpdate(BaseModel):
     name: str
 
+class JWTOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 
 class PredictIn(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    smiles: str = Field(..., min_length=1, max_length=512)
+    smiles: str
 
 class HspOut(BaseModel):
     delta_D: float
-    delat_P: float
+    delta_P: float
     delta_H: float
 
 class PredictOut(BaseModel):
     prediction_id: int
     smiles: str
     hsp: HspOut
-    model_version: str
